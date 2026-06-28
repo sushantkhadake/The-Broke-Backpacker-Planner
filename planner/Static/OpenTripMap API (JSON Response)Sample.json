@@ -1,0 +1,51 @@
+{
+  "city": "Paris",
+  "total_attractions_found": 5,
+  "attractions": [
+    {
+      "id": "xid_192837",
+      "name": "Jardin du Luxembourg",
+      "kinds": "parks, natural, outdoor",
+      "description": "A beautiful historic public park.",
+      "coordinates": {"lat": 48.8462, "lon": 2.3371},
+      "price": 0,
+      "currency": "USD"
+    },
+    {
+      "id": "xid_992831",
+      "name": "The Louvre Museum",
+      "kinds": "museums, art, indoor",
+      "description": "World's largest art museum.",
+      "coordinates": {"lat": 48.8606, "lon": 2.3376},
+      "price": 24,
+      "currency": "USD"
+    },
+    {
+      "id": "xid_883712",
+      "name": "Eiffel Tower (Summit Access)",
+      "kinds": "monuments, architecture, observation_deck",
+      "description": "Famous iron tower, highest viewing deck.",
+      "coordinates": {"lat": 48.8584, "lon": 2.2945},
+      "price": 32,
+      "currency": "USD"
+    },
+    {
+      "id": "xid_774621",
+      "name": "Catacombs of Paris",
+      "kinds": "history, underground, museum",
+      "description": "Underground ossuaries holding the remains of millions.",
+      "coordinates": {"lat": 48.8338, "lon": 2.3324},
+      "price": 16,
+      "currency": "USD"
+    },
+    {
+      "id": "xid_552199",
+      "name": "Père Lachaise Cemetery",
+      "kinds": "history, monuments, outdoor",
+      "description": "Historic cemetery where famous figures are buried.",
+      "coordinates": {"lat": 48.8614, "lon": 2.3933},
+      "price": 0,
+      "currency": "USD"
+    }
+  ]
+}

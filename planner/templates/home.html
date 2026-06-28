@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broke Backpacker Planner — Budget Travel Guide</title>
+    <meta name="description" content="AI-powered budget travel planner for college students. Select an agent profile or enter your destination to get a curated free & affordable itinerary.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --bg-dark: #0f0f1a;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f0f0f5;
+            --text-secondary: #9d9daf;
+            --green: #00b894;
+            --orange: #fdcb6e;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            animation: float 8s ease-in-out infinite;
+            z-index: 0;
+        }
+        .orb-1 { width: 500px; height: 500px; background: #6c5ce7; top: -10%; left: -5%; }
+        .orb-2 { width: 400px; height: 400px; background: #00cec9; bottom: -15%; right: -5%; animation-delay: -3s; }
+        .orb-3 { width: 300px; height: 300px; background: #fd79a8; top: 50%; left: 60%; animation-delay: -5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%      { transform: translate(30px, -20px) scale(1.05); }
+            66%      { transform: translate(-20px, 15px) scale(0.95); }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 580px;
+            padding: 1.5rem;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem 2.25rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 48px rgba(108, 92, 231, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #fff, var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+        /* Tabs */
+        .mode-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 4px;
+            border: 1px solid var(--glass-border);
+        }
+        .mode-tab {
+            flex: 1;
+            padding: 0.6rem;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .mode-tab.active {
+            background: linear-gradient(135deg, var(--accent), #a29bfe);
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(108, 92, 231, 0.3);
+        }
+        .mode-tab:hover:not(.active) { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+
+        .form-label {
+            font-weight: 600; font-size: 0.8rem; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--text-secondary); margin-bottom: 0.4rem;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.25);
+            color: #fff; outline: none;
+        }
+        .form-control::placeholder { color: rgba(255, 255, 255, 0.25); }
+        .form-select option { background: #1a1a2e; color: #f0f0f5; }
+
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+            color: var(--accent-light);
+            font-weight: 600; font-size: 1.1rem;
+        }
+        .input-group .form-control { border-radius: 0 12px 12px 0; }
+
+        .btn-generate {
+            width: 100%; padding: 0.9rem; font-size: 1rem; font-weight: 700;
+            font-family: 'Inter', sans-serif; letter-spacing: 0.03em;
+            border: none; border-radius: 14px; color: #fff;
+            background: linear-gradient(135deg, var(--accent), #a29bfe);
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; margin-top: 0.5rem;
+        }
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(108, 92, 231, 0.45); }
+        .btn-generate:active { transform: translateY(0); }
+
+        .btn-gps {
+            background: rgba(0, 206, 201, 0.15);
+            border: 1px solid rgba(0, 206, 201, 0.3);
+            color: #00cec9;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.6rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-gps:hover { background: rgba(0, 206, 201, 0.3); color: #fff; }
+
+        /* Agent Preview */
+        .agent-preview {
+            display: none;
+            background: rgba(108, 92, 231, 0.08);
+            border: 1px solid rgba(108, 92, 231, 0.2);
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .agent-preview.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .preview-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.85rem; }
+        .preview-row:last-child { margin-bottom: 0; }
+        .preview-label { color: var(--text-secondary); min-width: 80px; font-weight: 500; }
+        .preview-value { color: var(--text-primary); font-weight: 600; }
+        .interest-tag {
+            display: inline-block; background: rgba(108, 92, 231, 0.2); color: var(--accent-light);
+            padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; margin: 1px 2px;
+        }
+        .allergy-tag {
+            display: inline-block; background: rgba(214, 48, 49, 0.15); color: #fab1a0;
+            padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; margin: 1px 2px;
+        }
+
+        .alert-danger {
+            background: rgba(214, 48, 49, 0.15); border: 1px solid rgba(214, 48, 49, 0.3);
+            color: #fab1a0; border-radius: 12px; font-size: 0.9rem;
+        }
+
+        .footer-note { text-align: center; margin-top: 1.5rem; font-size: 0.75rem; color: var(--text-secondary); opacity: 0.6; }
+        .section-hidden { display: none; }
+        .section-visible { display: block; }
+
+        .data-badge {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            background: rgba(0, 184, 148, 0.12); border: 1px solid rgba(0, 184, 148, 0.25);
+            color: var(--green); padding: 0.3rem 0.7rem; border-radius: 8px;
+            font-size: 0.72rem; font-weight: 600; margin-top: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="main-container">
+        <div class="glass-card">
+            <div class="text-center">
+                <span class="logo-icon">🎒</span>
+                <h1>The Broke Backpacker Planner</h1>
+                <p class="subtitle">AI Budget Guide Agent — Worldwide Support & AI Ranking</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger d-flex align-items-center" role="alert" id="error-alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Mode Tabs -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="tab-agent" onclick="switchTab('agent')">
+                    <i class="bi bi-person-badge me-1"></i>Agent Profile
+                </button>
+                <button class="mode-tab" id="tab-manual" onclick="switchTab('manual')">
+                    <i class="bi bi-compass me-1"></i>Manual Option 1
+                </button>
+            </div>
+
+            <!-- ══════ AGENT PROFILE FORM ══════ -->
+            <form method="POST" action="{% url 'generate' %}" id="agent-form" class="section-visible">
+                <div class="mb-3">
+                    <label for="agent_id" class="form-label">
+                        <i class="bi bi-person-fill me-1"></i>Select Student Agent
+                    </label>
+                    <select class="form-select" id="agent_id" name="agent_id" required>
+                        <option value="" selected disabled>Choose from Excel data…</option>
+                        {% for agent in agents %}
+                        <option value="{{ agent.user_id }}"
+                                data-dest="{{ agent.destination }}"
+                                data-budget="{{ agent.budget_usd }}"
+                                data-date="{{ agent.travel_date }}"
+                                data-interests="{{ agent.interests_str }}"
+                                data-allergies="{{ agent.allergies_str }}">
+                            {{ agent.user_id }} — {{ agent.destination }} (${{ agent.budget_usd|floatformat:0 }}/day)
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="data-badge mt-2">
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                        Data Source: Agent Data.xlsx
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="agent_days" class="form-label"><i class="bi bi-calendar-range me-1"></i>Trip Duration (Days)</label>
+                    <input type="number" class="form-control" id="agent_days" name="days" value="3" min="1" max="14">
+                </div>
+
+                <!-- Agent Preview -->
+                <div class="agent-preview" id="agent-preview">
+                    <div class="preview-row">
+                        <span class="preview-label"><i class="bi bi-geo-alt me-1"></i>City</span>
+                        <span class="preview-value" id="pv-dest">—</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-label"><i class="bi bi-calendar me-1"></i>Date</span>
+                        <span class="preview-value" id="pv-date">—</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-label"><i class="bi bi-wallet2 me-1"></i>Budget</span>
+                        <span class="preview-value" id="pv-budget">—</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-label"><i class="bi bi-heart me-1"></i>Interests</span>
+                        <span id="pv-interests">—</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-label"><i class="bi bi-shield-exclamation me-1"></i>Allergies</span>
+                        <span id="pv-allergies">—</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-generate" id="btn-agent-generate">
+                    <i class="bi bi-robot me-2"></i>Run Budget Guide Agent
+                </button>
+            </form>
+
+            <!-- ══════ MANUAL ENTRY FORM (Option 1) ══════ -->
+            <form method="POST" action="{% url 'generate' %}" id="manual-form" class="section-hidden">
+                <input type="hidden" id="manual_lat" name="lat">
+                <input type="hidden" id="manual_lon" name="lon">
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label for="destination" class="form-label mb-0">
+                            <i class="bi bi-geo-alt me-1"></i>Destination City
+                        </label>
+                        <button type="button" class="btn-gps" onclick="getGPS()">
+                            <i class="bi bi-crosshair"></i> Use GPS
+                        </button>
+                    </div>
+                    <input type="text" class="form-control mt-1" id="destination" name="destination"
+                        placeholder="e.g. India, Paris, London, Tokyo…" autocomplete="off">
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <label for="budget" class="form-label">
+                            <i class="bi bi-wallet2 me-1"></i>Daily Budget ($)
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="budget" name="budget"
+                                placeholder="50" value="50" min="1">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label for="days" class="form-label">
+                            <i class="bi bi-calendar-event me-1"></i>Days
+                        </label>
+                        <input type="number" class="form-control" id="days" name="days"
+                            placeholder="3" value="3" min="1">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-generate" id="btn-manual-generate">
+                    <i class="bi bi-magic me-2"></i>Generate Itinerary
+                </button>
+            </form>
+        </div>
+
+        <p class="footer-note">Powered by OpenTripMap & Geocoding APIs • Worldwide Support • AI Ranking</p>
+    </div>
+
+    <script>
+        function switchTab(mode) {
+            const agentForm  = document.getElementById('agent-form');
+            const manualForm = document.getElementById('manual-form');
+            const tabAgent   = document.getElementById('tab-agent');
+            const tabManual  = document.getElementById('tab-manual');
+
+            if (mode === 'agent') {
+                agentForm.className  = 'section-visible';
+                manualForm.className = 'section-hidden';
+                tabAgent.classList.add('active');
+                tabManual.classList.remove('active');
+            } else {
+                agentForm.className  = 'section-hidden';
+                manualForm.className = 'section-visible';
+                tabAgent.classList.remove('active');
+                tabManual.classList.add('active');
+            }
+        }
+
+        function getGPS() {
+            const destInput = document.getElementById('destination');
+            const latInput  = document.getElementById('manual_lat');
+            const lonInput  = document.getElementById('manual_lon');
+            const gpsBtn    = document.querySelector('.btn-gps');
+
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser.");
+                return;
+            }
+
+            gpsBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Locating...';
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = pos.coords.latitude.toFixed(4);
+                const lon = pos.coords.longitude.toFixed(4);
+                latInput.value = lat;
+                lonInput.value = lon;
+                destInput.value = `${lat}, ${lon} (GPS Location)`;
+                gpsBtn.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Found!';
+            }, (err) => {
+                alert("Unable to retrieve your location. Please type a city name.");
+                gpsBtn.innerHTML = '<i class="bi bi-crosshair"></i> Use GPS';
+            });
+        }
+
+        document.getElementById('agent_id').addEventListener('change', function() {
+            const opt     = this.options[this.selectedIndex];
+            const preview = document.getElementById('agent-preview');
+
+            if (!opt.value) { preview.classList.remove('show'); return; }
+
+            document.getElementById('pv-dest').textContent   = opt.dataset.dest;
+            document.getElementById('pv-date').textContent   = opt.dataset.date;
+            document.getElementById('pv-budget').textContent  = '$' + parseFloat(opt.dataset.budget).toFixed(0) + ' USD / day';
+
+            const interestsEl = document.getElementById('pv-interests');
+            interestsEl.innerHTML = '';
+            opt.dataset.interests.split(',').forEach(i => {
+                if (i.trim()) {
+                    const tag = document.createElement('span');
+                    tag.className = 'interest-tag';
+                    tag.textContent = i.trim();
+                    interestsEl.appendChild(tag);
+                }
+            });
+
+            const allergiesEl = document.getElementById('pv-allergies');
+            allergiesEl.innerHTML = '';
+            const allergies = opt.dataset.allergies;
+            if (allergies === 'None' || !allergies) {
+                allergiesEl.innerHTML = '<span style="color: var(--green); font-weight:600;">None ✓</span>';
+            } else {
+                allergies.split(',').forEach(a => {
+                    if (a.trim()) {
+                        const tag = document.createElement('span');
+                        tag.className = 'allergy-tag';
+                        tag.textContent = a.trim();
+                        allergiesEl.appendChild(tag);
+                    }
+                });
+            }
+
+            preview.classList.add('show');
+        });
+
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                const btn = this.querySelector('.btn-generate');
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>AI Working…';
+                btn.style.opacity = '0.7';
+            });
+        });
+    </script>
+</body>
+</html>
